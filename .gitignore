@@ -1,0 +1,7 @@
+node_modules/
+renderer/dist/
+release/
+build/icon.png
+screenshots/
+*.log
+.DS_Store

@@ -1,0 +1,71 @@
+{
+  "name": "bilim",
+  "version": "1.0.0",
+  "private": true,
+  "description": "BiliM — 把 B 站收藏夹变成你的私人唱片架",
+  "author": "BiliM",
+  "license": "MIT",
+  "main": "electron/main.js",
+  "scripts": {
+    "dev": "node scripts/dev.mjs",
+    "dev:demo": "node scripts/dev.mjs --demo",
+    "build": "vite build",
+    "start": "npm run build && electron .",
+    "preview": "electron .",
+    "typecheck": "tsc --noEmit",
+    "capture": "npm run build && node scripts/capture.mjs",
+    "dist": "npm run build && electron-builder --win"
+  },
+  "dependencies": {
+    "framer-motion": "^12.43.0",
+    "lucide-react": "^0.468.0",
+    "qrcode": "^1.5.4",
+    "react": "^19.2.0",
+    "react-dom": "^19.2.0"
+  },
+  "devDependencies": {
+    "@types/qrcode": "^1.5.6",
+    "@types/react": "^19.2.0",
+    "@types/react-dom": "^19.2.0",
+    "@vitejs/plugin-react": "^5.2.0",
+    "electron": "^38.8.6",
+    "electron-builder": "^26.18.0",
+    "typescript": "^5.7.2",
+    "vite": "^7.3.8"
+  },
+  "build": {
+    "appId": "com.bilim.player",
+    "productName": "BiliM",
+    "copyright": "Copyright © 2026 BiliM",
+    "directories": {
+      "output": "release",
+      "buildResources": "build"
+    },
+    "files": [
+      "electron/**/*",
+      "renderer/dist/**/*",
+      "build/icon.png",
+      "package.json"
+    ],
+    "win": {
+      "target": [
+        {
+          "target": "nsis",
+          "arch": [
+            "x64"
+          ]
+        }
+      ],
+      "icon": "build/icon.png"
+    },
+    "nsis": {
+      "oneClick": false,
+      "perMachine": false,
+      "allowToChangeInstallationDirectory": true,
+      "createDesktopShortcut": true,
+      "createStartMenuShortcut": true,
+      "shortcutName": "BiliM",
+      "artifactName": "BiliM-Setup-${version}.${ext}"
+    }
+  }
+}
