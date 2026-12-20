@@ -615,7 +615,7 @@ export function SettingsModal({ user, onClose, onLogout }: SettingsModalProps) {
 
                 <div className="settings-about-foot">
                   <span className="settings-version">
-                    BFMP v{version || '1.0.0'} · Electron
+                    BFMP v{version || '1.1.0'} · Electron
                   </span>
                   <button
                     type="button"

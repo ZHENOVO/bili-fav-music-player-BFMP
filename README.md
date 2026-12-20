@@ -80,7 +80,7 @@ npm install
 npm run dist
 ```
 
-生成 `release/BFMP-Setup-1.0.0.exe`（NSIS，x64）。若下载 Electron 或 NSIS 资源缓慢，可设置：
+生成 `release/BFMP-Setup-1.1.0.exe`（NSIS，x64）。若下载 Electron 或 NSIS 资源缓慢，可设置：
 
 ```powershell
 $env:ELECTRON_MIRROR = 'https://npmmirror.com/mirrors/electron/'

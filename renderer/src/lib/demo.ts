@@ -241,7 +241,7 @@ export const demoBackend: NonNullable<Window['bili']> = {
   },
   app: {
     clearCache: async () => ok(true),
-    version: async () => ok('1.0.0'),
+    version: async () => ok('1.1.0'),
     license: async () => ok(licenseText),
     openExternal: async () => ok(true)
   },
