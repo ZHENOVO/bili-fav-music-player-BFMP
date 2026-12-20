@@ -1,10 +1,10 @@
 {
-  "name": "bilim",
+  "name": "bili-fav-music-player",
   "version": "1.0.0",
   "private": true,
-  "description": "BiliM — 把 B 站收藏夹变成你的私人唱片架",
-  "author": "BiliM",
-  "license": "MIT",
+  "description": "BFMP (bili-fav-music-player) — 把 B 站收藏夹变成你的私人唱片架",
+  "author": "不想醒大王",
+  "license": "SEE LICENSE IN LICENSE",
   "main": "electron/main.js",
   "scripts": {
     "dev": "node scripts/dev.mjs",
@@ -34,9 +34,18 @@
     "vite": "^7.3.8"
   },
   "build": {
-    "appId": "com.bilim.player",
-    "productName": "BiliM",
-    "copyright": "Copyright © 2026 BiliM",
+    "appId": "com.bfmp.player",
+    "productName": "BFMP",
+    "copyright": "Copyright © 2026 不想醒大王. All rights reserved.",
+    "asar": true,
+    "electronFuses": {
+      "runAsNode": false,
+      "enableCookieEncryption": true,
+      "enableNodeOptionsEnvironmentVariable": false,
+      "enableNodeCliInspectArguments": false,
+      "enableEmbeddedAsarIntegrityValidation": true,
+      "onlyLoadAppFromAsar": true
+    },
     "directories": {
       "output": "release",
       "buildResources": "build"
@@ -45,6 +54,7 @@
       "electron/**/*",
       "renderer/dist/**/*",
       "build/icon.png",
+      "LICENSE",
       "package.json"
     ],
     "win": {
@@ -64,8 +74,8 @@
       "allowToChangeInstallationDirectory": true,
       "createDesktopShortcut": true,
       "createStartMenuShortcut": true,
-      "shortcutName": "BiliM",
-      "artifactName": "BiliM-Setup-${version}.${ext}"
+      "shortcutName": "BFMP",
+      "artifactName": "BFMP-Setup-${version}.${ext}"
     }
   }
 }

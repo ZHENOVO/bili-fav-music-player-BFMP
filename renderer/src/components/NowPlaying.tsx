@@ -14,6 +14,7 @@ import { VolumeControl } from './VolumeControl'
 import { backend } from '@/lib/api'
 import { formatCount, rawCoverUrl, videoUrl } from '@/lib/format'
 import { usePlayer } from '@/state/PlayerContext'
+import { useSettings } from '@/state/SettingsContext'
 import type { Lyrics } from '@/types'
 
 const EMPTY_LINES: Lyrics['lines'] = []
@@ -197,6 +198,7 @@ export function NowPlaying({ onClose, folderTitle = '' }: { onClose: () => void;
     audioQuality,
     seek
   } = usePlayer()
+  const { settings } = useSettings()
   const reduceMotion = useReducedMotion()
 
   if (!current) return null
@@ -207,6 +209,8 @@ export function NowPlaying({ onClose, folderTitle = '' }: { onClose: () => void;
   return (
     <motion.div
       className="now-playing"
+      data-lyric-size={settings.lyricSize}
+      data-lyric-motion={settings.lyricMotion}
       role="dialog"
       aria-label="正在播放"
       initial={reduceMotion ? { opacity: 0 } : { opacity: 0, y: 26 }}

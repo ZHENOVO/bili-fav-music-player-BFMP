@@ -50,7 +50,8 @@ function isValid(media: Media): boolean {
 function readVolume(): number {
   if (isDemo) return 0.8
   try {
-    const raw = window.localStorage.getItem('bilim.volume')
+    const raw =
+      window.localStorage.getItem('bfmp.volume') ?? window.localStorage.getItem('bilim.volume')
     if (raw === null) return 0.8
     const value = Number(raw)
     if (Number.isFinite(value)) return Math.min(1, Math.max(0, value))
@@ -63,7 +64,9 @@ function readVolume(): number {
 function readMuted(): boolean {
   if (isDemo) return false
   try {
-    return window.localStorage.getItem('bilim.muted') === '1'
+    const raw =
+      window.localStorage.getItem('bfmp.muted') ?? window.localStorage.getItem('bilim.muted')
+    return raw === '1'
   } catch {
     return false
   }
@@ -102,7 +105,7 @@ export function PlayerProvider({ children }: { children: ReactNode }) {
   const prevRef = useRef<() => void>(() => undefined)
 
   const notifyAuthExpired = useCallback(() => {
-    window.dispatchEvent(new Event('bilim:auth-expired'))
+    window.dispatchEvent(new Event('bfmp:auth-expired'))
   }, [])
 
   useEffect(() => {
@@ -127,8 +130,8 @@ export function PlayerProvider({ children }: { children: ReactNode }) {
   useEffect(() => {
     if (isDemo) return
     try {
-      window.localStorage.setItem('bilim.volume', String(volume))
-      window.localStorage.setItem('bilim.muted', muted ? '1' : '0')
+      window.localStorage.setItem('bfmp.volume', String(volume))
+      window.localStorage.setItem('bfmp.muted', muted ? '1' : '0')
     } catch {
       // ignore
     }
@@ -518,8 +521,8 @@ export function PlayerProvider({ children }: { children: ReactNode }) {
     try {
       navigator.mediaSession.metadata = new MediaMetadata({
         title: current.title,
-        artist: current.upper || 'BiliM',
-        album: 'BiliM · 收藏夹音乐',
+        artist: current.upper || 'BFMP',
+        album: 'BFMP · 收藏夹音乐',
         artwork: current.cover
           ? [{ src: coverUrl(current.cover, 512), sizes: '512x512', type: 'image/webp' }]
           : []

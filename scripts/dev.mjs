@@ -16,7 +16,7 @@ const child = spawn(electronPath, ['.'], {
   env: {
     ...process.env,
     VITE_DEV_SERVER_URL: url,
-    BILIM_DEMO: demo ? '1' : ''
+    BFMP_DEMO: demo ? '1' : ''
   }
 })
 

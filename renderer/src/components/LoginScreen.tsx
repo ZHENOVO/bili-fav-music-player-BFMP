@@ -182,7 +182,7 @@ export function LoginScreen({ onSuccess, initialError = '' }: LoginScreenProps) 
         <section className="login-hero">
           <div className="login-brand">
             <Logo size={38} />
-            <span>BiliM</span>
+            <span>BFMP</span>
           </div>
 
           <h1 className="login-headline">
@@ -219,7 +219,7 @@ export function LoginScreen({ onSuccess, initialError = '' }: LoginScreenProps) 
           </div>
         </section>
 
-        <section className="login-card" aria-label="登录 BiliM">
+        <section className="login-card" aria-label="登录 BFMP">
           <div className="login-card-head">
             <div>
               <h2>扫码登录 B 站</h2>
@@ -277,7 +277,7 @@ export function LoginScreen({ onSuccess, initialError = '' }: LoginScreenProps) 
               <div className="qr-overlay is-success">
                 <Check size={30} strokeWidth={2.2} />
                 <strong>登录成功</strong>
-                <small>正在进入 BiliM…</small>
+                <small>正在进入 BFMP…</small>
               </div>
             ) : null}
 

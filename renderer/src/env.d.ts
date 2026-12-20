@@ -14,7 +14,7 @@ import type {
 declare global {
   interface Window {
     bili?: {
-      env: { demo: boolean }
+      env: { demo: boolean; captureTheme: string }
       auth: {
         me: () => Promise<ApiResult<User | null>>
         qrGenerate: () => Promise<ApiResult<{ url: string; key: string }>>
@@ -42,6 +42,7 @@ declare global {
       app: {
         clearCache: () => Promise<ApiResult<boolean>>
         version: () => Promise<ApiResult<string>>
+        license: () => Promise<ApiResult<string>>
         openExternal: (url: string) => Promise<ApiResult<boolean>>
       }
       window: {

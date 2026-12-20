@@ -8,7 +8,7 @@ import { Sidebar } from './Sidebar'
 import { backend, errorMessage, isAuthError, isDemo, unwrap } from '@/lib/api'
 import { usePlayer } from '@/state/PlayerContext'
 import { useToast } from '@/state/ToastContext'
-import type { Folder, Media, Quality, User } from '@/types'
+import type { Folder, Media, User } from '@/types'
 
 export interface InitialView {
   nowPlaying: boolean
@@ -42,7 +42,6 @@ export function Workspace({ user, initialView, onLogout }: WorkspaceProps) {
   const [moreLoading, setMoreLoading] = useState(false)
   const [itemsError, setItemsError] = useState('')
 
-  const [quality, setQuality] = useState<Quality>('high')
   const [settingsOpen, setSettingsOpen] = useState(initialView.settings)
   const [nowOpen, setNowOpen] = useState(initialView.nowPlaying)
 
@@ -52,7 +51,7 @@ export function Workspace({ user, initialView, onLogout }: WorkspaceProps) {
   const autoPlayed = useRef(false)
 
   const notifyAuthExpired = useCallback(() => {
-    window.dispatchEvent(new Event('bilim:auth-expired'))
+    window.dispatchEvent(new Event('bfmp:auth-expired'))
   }, [])
 
   const loadFolders = useCallback(
@@ -130,18 +129,6 @@ export function Workspace({ user, initialView, onLogout }: WorkspaceProps) {
   useEffect(() => {
     void loadFolders(false)
   }, [loadFolders])
-
-  useEffect(() => {
-    let cancelled = false
-    void unwrap(backend.settings.get())
-      .then((settings) => {
-        if (!cancelled) setQuality(settings.quality)
-      })
-      .catch(() => undefined)
-    return () => {
-      cancelled = true
-    }
-  }, [])
 
   useEffect(() => {
     if (activeId == null) return
@@ -299,8 +286,6 @@ export function Workspace({ user, initialView, onLogout }: WorkspaceProps) {
           <SettingsModal
             key="settings"
             user={user}
-            quality={quality}
-            onQualityChange={setQuality}
             onClose={() => setSettingsOpen(false)}
             onLogout={onLogout}
           />

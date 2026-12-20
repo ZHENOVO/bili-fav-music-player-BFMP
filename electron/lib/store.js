@@ -4,16 +4,48 @@ const { app, safeStorage } = require('electron')
 const fs = require('node:fs')
 const path = require('node:path')
 
+const CONFIG_FILE = 'bfmp.json'
+const LEGACY_DIR = 'BiliM'
+const LEGACY_FILE = 'bilim.json'
+
 const DEFAULT_SETTINGS = {
-  quality: 'high'
+  quality: 'high',
+  theme: 'dark',
+  lyricSize: 'standard',
+  lyricMotion: 'full'
+}
+
+const SETTING_VALUES = {
+  quality: ['high', 'medium', 'low'],
+  theme: ['dark', 'light', 'system'],
+  lyricSize: ['compact', 'standard', 'large'],
+  lyricMotion: ['full', 'subtle', 'off']
 }
 
 let cache = null
 let configPath = null
 
+function migrateLegacyConfig() {
+  try {
+    const legacyPath = path.join(app.getPath('appData'), LEGACY_DIR, LEGACY_FILE)
+    if (!fs.existsSync(legacyPath)) return false
+    fs.mkdirSync(path.dirname(configPath), { recursive: true })
+    fs.copyFileSync(legacyPath, configPath)
+    return true
+  } catch (error) {
+    console.error('[store] failed to migrate legacy config', error)
+    return false
+  }
+}
+
 function init() {
   if (cache) return
-  configPath = path.join(app.getPath('userData'), 'bilim.json')
+  const userData = app.getPath('userData')
+  configPath = path.join(userData, CONFIG_FILE)
+  if (!fs.existsSync(configPath)) {
+    fs.mkdirSync(userData, { recursive: true })
+    migrateLegacyConfig()
+  }
   try {
     cache = JSON.parse(fs.readFileSync(configPath, 'utf8'))
   } catch {
@@ -58,6 +90,15 @@ function decrypt(payload) {
   return buffer.toString('utf8')
 }
 
+function sanitizeSettings(input) {
+  const source = input && typeof input === 'object' ? input : {}
+  const next = { ...DEFAULT_SETTINGS }
+  for (const [key, allowed] of Object.entries(SETTING_VALUES)) {
+    if (allowed.includes(source[key])) next[key] = source[key]
+  }
+  return next
+}
+
 function getCookies() {
   init()
   try {
@@ -82,13 +123,18 @@ function saveCookies(cookies) {
 
 function getSettings() {
   init()
-  return { ...DEFAULT_SETTINGS, ...(cache.settings || {}) }
+  return sanitizeSettings({ ...DEFAULT_SETTINGS, ...(cache.settings || {}) })
 }
 
 function setSettings(patch) {
   init()
-  const next = { ...getSettings(), ...(patch || {}) }
-  if (!['high', 'medium', 'low'].includes(next.quality)) next.quality = 'high'
+  const current = getSettings()
+  const next = { ...current }
+  if (patch && typeof patch === 'object') {
+    for (const [key, allowed] of Object.entries(SETTING_VALUES)) {
+      if (patch[key] !== undefined && allowed.includes(patch[key])) next[key] = patch[key]
+    }
+  }
   cache.settings = next
   persist()
   return next
@@ -106,6 +152,8 @@ function setWindowState(state) {
 }
 
 module.exports = {
+  DEFAULT_SETTINGS,
+  SETTING_VALUES,
   getCookies,
   saveCookies,
   getSettings,

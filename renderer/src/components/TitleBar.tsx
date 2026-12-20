@@ -9,7 +9,9 @@ export function TitleBar({ brand = true }: { brand?: boolean }) {
       {brand ? (
         <div className="titlebar-brand">
           <Logo size={20} />
-          <span className="titlebar-name">BiliM</span>
+          <span className="titlebar-name" title="bili-fav-music-player">
+            BFMP
+          </span>
           <span className="titlebar-sub">收藏夹音乐</span>
         </div>
       ) : (

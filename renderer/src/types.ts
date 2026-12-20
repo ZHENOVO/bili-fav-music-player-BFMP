@@ -54,9 +54,15 @@ export interface AudioStream {
 }
 
 export type Quality = 'high' | 'medium' | 'low'
+export type ThemeMode = 'dark' | 'light' | 'system'
+export type LyricSize = 'compact' | 'standard' | 'large'
+export type LyricMotion = 'full' | 'subtle' | 'off'
 
 export interface Settings {
   quality: Quality
+  theme: ThemeMode
+  lyricSize: LyricSize
+  lyricMotion: LyricMotion
 }
 
 export interface ApiErrorPayload {

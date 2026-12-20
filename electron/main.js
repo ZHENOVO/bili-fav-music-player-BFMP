@@ -3,22 +3,42 @@
 const { app, BrowserWindow, ipcMain, shell, session, nativeTheme, Menu } = require('electron')
 const path = require('node:path')
 const fs = require('node:fs')
+const os = require('node:os')
 const store = require('./lib/store')
 const { BiliClient } = require('./lib/bili')
 const { BiliError } = require('./lib/errors')
 const { syncViaCorrespond } = require('./lib/qr-sync')
 
 const isDev = Boolean(process.env.VITE_DEV_SERVER_URL)
-const demo = process.env.BILIM_DEMO === '1'
-const capturePath = process.env.BILIM_CAPTURE ? path.resolve(process.env.BILIM_CAPTURE) : ''
-const captureHash = process.env.BILIM_CAPTURE_HASH || ''
+const demo = process.env.BFMP_DEMO === '1'
+const capturePath = process.env.BFMP_CAPTURE ? path.resolve(process.env.BFMP_CAPTURE) : ''
+const captureHash = process.env.BFMP_CAPTURE_HASH || ''
+const captureTheme = ['dark', 'light', 'system'].includes(process.env.BFMP_CAPTURE_THEME || '')
+  ? process.env.BFMP_CAPTURE_THEME
+  : ''
+
+// Screenshot runs use a throwaway profile so they never touch the user's config, cache or theme.
+const captureProfile = capturePath ? path.join(os.tmpdir(), 'bfmp-capture-profile') : ''
+if (captureProfile) {
+  try {
+    fs.rmSync(captureProfile, { recursive: true, force: true })
+    fs.mkdirSync(captureProfile, { recursive: true })
+    fs.writeFileSync(path.join(captureProfile, 'bfmp.json'), '{}')
+  } catch (error) {
+    console.error('[capture] failed to prepare temporary profile', error)
+  }
+  app.setPath('userData', captureProfile)
+}
+
+const APP_NAME = 'BFMP'
+const APP_ID = 'com.bfmp.player'
+const THEME_BACKGROUND = { dark: '#08080b', light: '#f7f5f8' }
 
 let mainWindow = null
 let client = null
 
-app.setName('BiliM')
-app.setAppUserModelId('com.bilim.player')
-nativeTheme.themeSource = 'dark'
+app.setName(APP_NAME)
+app.setAppUserModelId(APP_ID)
 
 const hasLock = app.requestSingleInstanceLock()
 if (!hasLock) {
@@ -92,8 +112,23 @@ function sanitizeDebugData(data) {
   return out
 }
 
+function applyTheme(theme) {
+  const source = theme === 'light' || theme === 'system' ? theme : 'dark'
+  nativeTheme.themeSource = source
+  if (mainWindow && !mainWindow.isDestroyed()) {
+    const resolved =
+      source === 'system' ? (nativeTheme.shouldUseDarkColors ? 'dark' : 'light') : source
+    mainWindow.setBackgroundColor(THEME_BACKGROUND[resolved])
+  }
+}
+
 function bootstrap() {
   Menu.setApplicationMenu(null)
+  applyTheme(captureTheme || store.getSettings().theme)
+  nativeTheme.on('updated', () => {
+    const activeTheme = captureTheme || store.getSettings().theme
+    if (activeTheme === 'system') applyTheme('system')
+  })
 
   client = new BiliClient({
     loadCookies: store.getCookies,
@@ -142,6 +177,10 @@ function installMediaHeaders(defaultSession) {
 
 function createWindow() {
   const state = store.getWindowState() || {}
+  const settings = store.getSettings()
+  const activeTheme = captureTheme || settings.theme
+  const dark =
+    activeTheme === 'dark' || (activeTheme === 'system' && nativeTheme.shouldUseDarkColors)
   const width = capturePath ? 1440 : state.width || 1320
   const height = capturePath ? 900 : state.height || 860
 
@@ -152,7 +191,7 @@ function createWindow() {
     minHeight: 700,
     show: false,
     frame: false,
-    backgroundColor: '#08080b',
+    backgroundColor: dark ? THEME_BACKGROUND.dark : THEME_BACKGROUND.light,
     roundedCorners: true,
     icon: path.join(__dirname, '../build/icon.png'),
     webPreferences: {
@@ -161,7 +200,11 @@ function createWindow() {
       nodeIntegration: false,
       sandbox: true,
       spellcheck: false,
-      additionalArguments: demo ? ['--bilim-demo'] : []
+      devTools: !app.isPackaged,
+      additionalArguments: [
+        ...(demo ? ['--bfmp-demo'] : []),
+        ...(captureTheme ? [`--bfmp-capture-theme=${captureTheme}`] : [])
+      ]
     }
   })
 
@@ -216,10 +259,28 @@ function createWindow() {
   }
 
   if (capturePath) {
+    const captureReady = {
+      login: "Boolean(document.querySelector('.login-card'))",
+      nowplaying: "Boolean(document.querySelector('.now-playing') && document.querySelector('.lyric-line'))",
+      settings: "Boolean(document.querySelector('.settings-panel') && document.querySelector('.settings-version'))"
+    }[String(captureHash || '').toLowerCase()]
+    const readyExpr =
+      captureReady ||
+      "document.querySelectorAll('.video-card').length > 0 && !document.querySelector('.skeleton-card')"
     mainWindow.webContents.once('did-finish-load', () => {
-      const delay = Number(process.env.BILIM_CAPTURE_DELAY || 3400)
+      const delay = Number(process.env.BFMP_CAPTURE_DELAY || 3400)
       setTimeout(async () => {
         try {
+          const isReady = () =>
+            mainWindow.webContents.executeJavaScript(readyExpr, true).catch(() => true)
+          let ready = await isReady()
+          // Slow cold starts can still be loading when the base delay elapses.
+          const deadline = Date.now() + 12000
+          while (!ready && Date.now() < deadline) {
+            await new Promise((resolve) => setTimeout(resolve, 150))
+            ready = await isReady()
+          }
+          if (!ready) console.error('[capture] readiness check timed out, capturing anyway')
           const image = await mainWindow.webContents.capturePage()
           fs.mkdirSync(path.dirname(capturePath), { recursive: true })
           fs.writeFileSync(capturePath, image.toPNG())
@@ -242,7 +303,8 @@ function openSafeExternal(rawUrl) {
       host === 'bilibili.com' ||
       host.endsWith('.bilibili.com') ||
       host === 'b23.tv' ||
-      host.endsWith('.b23.tv')
+      host.endsWith('.b23.tv') ||
+      host === 'polyformproject.org'
     if (!allowed) return
     shell.openExternal(parsed.toString())
   } catch {
@@ -298,13 +360,14 @@ function registerIpc() {
   handle('player:resolve', (bvid, force) => client.resolveAudio(bvid, Boolean(force)))
   handle('player:lyrics', (bvid) => client.getLyrics(bvid))
 
-  handle('settings:get', () => store.getSettings())
+  handle('settings:get', () => {
+    const current = store.getSettings()
+    return captureTheme ? { ...current, theme: captureTheme } : current
+  })
   handle('settings:set', (patch) => {
-    const quality = patch?.quality
-    if (quality !== undefined && !['high', 'medium', 'low'].includes(quality)) {
-      throw new BiliError('BAD_SETTING', '音质设置无效')
-    }
-    return store.setSettings(quality ? { quality } : {})
+    const saved = store.setSettings(patch || {})
+    applyTheme(saved.theme)
+    return saved
   })
 
   handle('app:clear-cache', () => {
@@ -312,6 +375,7 @@ function registerIpc() {
     return true
   })
   handle('app:version', () => app.getVersion())
+  handle('app:license', () => fs.readFileSync(path.join(__dirname, '..', 'LICENSE'), 'utf8'))
   handle('app:open-external', (url) => {
     openSafeExternal(url)
     return true

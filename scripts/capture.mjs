@@ -1,4 +1,4 @@
-// Captures demo-mode screenshots of BiliM into ./screenshots using Electron.
+// Captures demo-mode screenshots of BFMP into ./screenshots using Electron.
 // Usage: node scripts/capture.mjs [login|library|nowplaying|settings|all]
 import { spawn } from 'node:child_process'
 import { existsSync } from 'node:fs'
@@ -12,9 +12,13 @@ const target = (process.argv[2] || 'all').toLowerCase()
 
 const shots = [
   { name: 'login', hash: 'login', delay: 4200 },
+  { name: 'login-light', hash: 'login', delay: 4200, theme: 'light' },
   { name: 'library', hash: '', delay: 3600 },
+  { name: 'library-light', hash: '', delay: 3600, theme: 'light' },
   { name: 'nowplaying', hash: 'nowplaying', delay: 4200 },
-  { name: 'settings', hash: 'settings', delay: 3600 }
+  { name: 'nowplaying-light', hash: 'nowplaying', delay: 4200, theme: 'light' },
+  { name: 'settings', hash: 'settings', delay: 3600 },
+  { name: 'settings-light', hash: 'settings', delay: 3600, theme: 'light' }
 ]
 
 const selected = target === 'all' ? shots : shots.filter((shot) => shot.name === target)
@@ -31,10 +35,11 @@ function run(shot) {
       stdio: 'inherit',
       env: {
         ...process.env,
-        BILIM_DEMO: '1',
-        BILIM_CAPTURE: out,
-        BILIM_CAPTURE_HASH: shot.hash,
-        BILIM_CAPTURE_DELAY: String(shot.delay)
+        BFMP_DEMO: '1',
+        BFMP_CAPTURE: out,
+        BFMP_CAPTURE_HASH: shot.hash,
+        BFMP_CAPTURE_DELAY: String(shot.delay),
+        ...(shot.theme ? { BFMP_CAPTURE_THEME: shot.theme } : {})
       }
     })
     child.on('error', reject)

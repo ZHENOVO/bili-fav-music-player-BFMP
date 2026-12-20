@@ -3,10 +3,15 @@
 const { contextBridge, ipcRenderer } = require('electron')
 
 const invoke = (channel, ...args) => ipcRenderer.invoke(channel, ...args)
+const captureThemeArg = process.argv.find((arg) => arg.startsWith('--bfmp-capture-theme='))
+const captureTheme = captureThemeArg
+  ? captureThemeArg.slice('--bfmp-capture-theme='.length)
+  : ''
 
 contextBridge.exposeInMainWorld('bili', {
   env: {
-    demo: process.argv.includes('--bilim-demo')
+    demo: process.argv.includes('--bfmp-demo'),
+    captureTheme: ['dark', 'light', 'system'].includes(captureTheme) ? captureTheme : ''
   },
   auth: {
     me: () => invoke('auth:me'),
@@ -42,6 +47,7 @@ contextBridge.exposeInMainWorld('bili', {
   app: {
     clearCache: () => invoke('app:clear-cache'),
     version: () => invoke('app:version'),
+    license: () => invoke('app:license'),
     openExternal: (url) => invoke('app:open-external', url)
   },
   window: {

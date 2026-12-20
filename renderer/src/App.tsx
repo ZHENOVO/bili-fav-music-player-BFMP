@@ -72,8 +72,8 @@ export default function App() {
       setPhase('login')
       toastRef.current.info('登录已过期', '请重新扫码登录，或粘贴新的 Cookie')
     }
-    window.addEventListener('bilim:auth-expired', handleExpired)
-    return () => window.removeEventListener('bilim:auth-expired', handleExpired)
+    window.addEventListener('bfmp:auth-expired', handleExpired)
+    return () => window.removeEventListener('bfmp:auth-expired', handleExpired)
   }, [])
 
   const handleLoginSuccess = useCallback((next: User) => {

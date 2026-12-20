@@ -1,4 +1,5 @@
-import type { ApiResult, Folder, Lyrics, Media, Quality, Settings, User } from '@/types'
+import licenseText from '../../../LICENSE?raw'
+import type { ApiResult, Folder, Lyrics, Media, Settings, User } from '@/types'
 
 const delay = (ms: number) => new Promise((resolve) => window.setTimeout(resolve, ms))
 const ok = <T>(data: T): ApiResult<T> => ({ ok: true, data })
@@ -47,7 +48,7 @@ function makeCover(index: number, title: string, artist: string): string {
       <circle cx="240" cy="230" r="40"/>
     </g>
     <circle cx="240" cy="230" r="10" fill="rgba(255,255,255,.82)"/>
-    <text x="28" y="46" font-family="Segoe UI, Microsoft YaHei, sans-serif" font-size="12" letter-spacing="3" fill="rgba(255,255,255,.62)">BILIM SESSIONS</text>
+    <text x="28" y="46" font-family="Segoe UI, Microsoft YaHei, sans-serif" font-size="12" letter-spacing="3" fill="rgba(255,255,255,.62)">BFMP SESSIONS</text>
     <text x="452" y="46" text-anchor="end" font-family="Segoe UI, sans-serif" font-size="12" letter-spacing="2" fill="rgba(255,255,255,.4)">${number}</text>
     <rect x="28" y="398" width="38" height="2" rx="1" fill="${accent}" opacity=".8"/>
     <text x="28" y="432" font-family="Segoe UI, Microsoft YaHei, sans-serif" font-size="25" font-weight="600" fill="rgba(255,255,255,.94)">${escapeXml(title)}</text>
@@ -163,10 +164,22 @@ export const demoLyrics: Lyrics = {
   ]
 }
 
-let demoQuality: Quality = 'high'
+const captureTheme =
+  typeof window !== 'undefined' && window.bili?.env.captureTheme
+    ? window.bili.env.captureTheme
+    : ''
+let demoSettings: Settings = {
+  quality: 'high',
+  theme:
+    captureTheme === 'light' || captureTheme === 'system' || captureTheme === 'dark'
+      ? captureTheme
+      : 'dark',
+  lyricSize: 'standard',
+  lyricMotion: 'full'
+}
 
 export const demoBackend: NonNullable<Window['bili']> = {
-  env: { demo: true },
+  env: { demo: true, captureTheme },
   auth: {
     me: async () => {
       await delay(180)
@@ -220,15 +233,16 @@ export const demoBackend: NonNullable<Window['bili']> = {
     }
   },
   settings: {
-    get: async (): Promise<ApiResult<Settings>> => ok({ quality: demoQuality }),
+    get: async (): Promise<ApiResult<Settings>> => ok({ ...demoSettings }),
     set: async (patch: Partial<Settings>): Promise<ApiResult<Settings>> => {
-      if (patch.quality) demoQuality = patch.quality
-      return ok({ quality: demoQuality })
+      demoSettings = { ...demoSettings, ...patch }
+      return ok({ ...demoSettings })
     }
   },
   app: {
     clearCache: async () => ok(true),
     version: async () => ok('1.0.0'),
+    license: async () => ok(licenseText),
     openExternal: async () => ok(true)
   },
   window: {
